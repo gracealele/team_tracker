@@ -1,0 +1,66 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<h1>My Weekly Entries — {{ current_user.username }}</h1>
+
+<div class="form-card">
+    <h2>Submit This Week's Update</h2>
+    <form method="POST">
+        <label>Week</label>
+        <input type="week" name="week_label" value="{{ current_week }}" required>
+
+        <label>Task</label>
+        <input type="text" name="task" placeholder="What did you work on?" required>
+
+        <label>Description / Notes</label>
+        <textarea name="description" placeholder="Any additional details..."></textarea>
+
+        <label>Status</label>
+        <select name="status">
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Blocked">Blocked</option>
+            <option value="Pending Review">Pending Review</option>
+        </select>
+
+        <label>Link (optional)</label>
+        <input type="url" name="link" placeholder="https://...">
+
+        <button type="submit">Submit Entry</button>
+    </form>
+</div>
+
+<h2>My Submission History</h2>
+{% if entries %}
+<table>
+    <thead>
+        <tr>
+            <th>Week</th>
+            <th>Task</th>
+            <th>Status</th>
+            <th>Approval</th>
+            <th>Link</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for entry in entries %}
+        <tr>
+            <td>{{ entry.week_label }}</td>
+            <td>{{ entry.task }}</td>
+            <td>{{ entry.status }}</td>
+            <td>
+                {% if entry.approved %}
+                    <span class="badge completed">✅ Approved</span>
+                {% else %}
+                    <span class="badge pending">⏳ Pending</span>
+                {% endif %}
+            </td>
+            <td>{% if entry.link %}<a href="{{ entry.link }}" target="_blank">🔗</a>{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+    <p class="empty">No entries yet. Submit your first update above!</p>
+{% endif %}
+{% endblock %}
